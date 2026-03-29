@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Goal Tracker</title>
+    <style>
+        :root {
+            --bg-main: #121212;
+            --bg-card: #1e1e24;
+            --bg-input: #2a2a35;
+            --text-main: #ffffff;
+            --text-muted: #a0a0b0;
+            --color-safe: #4ade80;
+            --color-danger: #f87171;
+            --color-ring-bg: #333344;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .dashboard {
+            background-color: var(--bg-card);
+            border-radius: 16px;
+            padding: 30px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Header Section */
+        .header-grid {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 10px;
+        }
+
+        .title-area h2 {
+            margin: 0 0 5px 0;
+            font-size: 1.25rem;
+        }
+
+        .message {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin: 0;
+            min-height: 20px;
+        }
+
+        .stats-grid {
+            display: flex;
+            gap: 15px;
+            text-align: center;
+        }
+
+        .stat-col {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-weight: bold;
+            font-size: 1.1rem;
+        }
+
+        /* Circular Chart Section */
+        .chart-container {
+            position: relative;
+            width: 250px;
+            height: 250px;
+            margin: 40px auto;
+        }
+
+        .circular-chart {
+            display: block;
+            margin: 0 auto;
+            max-width: 100%;
+            max-height: 250px;
+        }
+
+        .circle-bg {
+            fill: none;
+            stroke: var(--color-ring-bg);
+            stroke-width: 3;
+        }
+
+        .circle {
+            fill: none;
+            stroke-width: 3;
+            stroke-linecap: round;
+            transition: stroke-dasharray 0.5s ease, stroke 0.3s ease;
+        }
+
+        .goal-marker {
+            fill: none;
+            stroke: var(--text-main);
+            stroke-width: 1;
+            stroke-dasharray: 2, 2;
+        }
+
+        .chart-center-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+        }
+
+        .chart-percentage {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .chart-subtext {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-top: 5px;
+        }
+
+        .goal-label {
+            position: absolute;
+            left: -10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            font-weight: bold;
+            background: var(--bg-card);
+            padding: 2px 4px;
+        }
+
+        /* Pill Badge */
+        .pill-container {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .pill {
+            display: inline-block;
+            background-color: var(--bg-input);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid var(--color-ring-bg);
+        }
+
+        /* Inputs Section */
+        .inputs-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background-color: var(--bg-input);
+            padding: 10px 15px;
+            border-radius: 8px;
+        }
+
+        .input-group label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .input-group input {
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            font-weight: bold;
+            width: 50px;
+            text-align: right;
+            outline: none;
+        }
+
+        /* Status Colors */
+        .text-safe { color: var(--color-safe); }
+        .text-danger { color: var(--color-danger); }
+        .stroke-safe { stroke: var(--color-safe); }
+        .stroke-danger { stroke: var(--color-danger); }
+
+    </style>
+</head>
+<body>
+
+    <div class="dashboard">
+        <div class="header-grid">
+            <div class="title-area">
+                <h2>Attendance Goal Tracker</h2>
+                <p class="message" id="contextMessage">Enter your classes to see your status.</p>
+            </div>
+            <div class="stats-grid">
+                <div class="stat-col">
+                    <span class="stat-label">Status</span>
+                    <span class="stat-value" id="statusText">-</span>
+                </div>
+                <div class="stat-col">
+                    <span class="stat-label">Current</span>
+                    <span class="stat-value" id="currentText">0%</span>
+                </div>
+                <div class="stat-col">
+                    <span class="stat-label">Target</span>
+                    <span class="stat-value">75.0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-container">
+            <span class="goal-label">75% GOAL</span>
+            <svg viewBox="0 0 36 36" class="circular-chart">
+                <path class="circle-bg"
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path class="circle" id="progressRing"
+                  stroke-dasharray="0, 100"
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                />
+                <path class="goal-marker"
+                  d="M18 2.0845
+                    a 15.9155 15.9155 0 0 1 0 31.831
+                    a 15.9155 15.9155 0 0 1 0 -31.831"
+                  stroke-dasharray="0, 74.5, 1, 24.5"
+                />
+            </svg>
+            <div class="chart-center-text">
+                <div class="chart-percentage" id="centerPercentage">0.0%</div>
+                <div class="chart-subtext" id="centerSubtext">-</div>
+            </div>
+        </div>
+
+        <div class="pill-container">
+            <div class="pill" id="pillText">0 ATTENDED / 0 TOTAL</div>
+        </div>
+
+        <div class="inputs-grid">
+            <div class="input-group">
+                <label for="totalClasses">Total Classes Held</label>
+                <input type="number" id="totalClasses" value="40" min="1" oninput="calculate()">
+            </div>
+            <div class="input-group">
+                <label for="attendedClasses">Classes Attended</label>
+                <input type="number" id="attendedClasses" value="30" min="0" oninput="calculate()">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            const total = parseInt(document.getElementById('totalClasses').value) || 0;
+            const attended = parseInt(document.getElementById('attendedClasses').value) || 0;
+            
+            // DOM Elements
+            const progressRing = document.getElementById('progressRing');
+            const centerPercentage = document.getElementById('centerPercentage');
+            const centerSubtext = document.getElementById('centerSubtext');
+            const pillText = document.getElementById('pillText');
+            const statusText = document.getElementById('statusText');
+            const currentText = document.getElementById('currentText');
+            const contextMessage = document.getElementById('contextMessage');
+
+            if (total === 0) return;
+
+            // Calculations
+            let percentage = (attended / total) * 100;
+            if (percentage > 100) percentage = 100; // Cap visual at 100%
+            
+            const displayPerc = ((attended / total) * 100).toFixed(1);
+
+            // Update Texts
+            pillText.innerText = `${attended} ATTENDED / ${total} TOTAL`;
+            centerPercentage.innerText = `${displayPerc}%`;
+            currentText.innerText = `${displayPerc}%`;
+
+            // Update SVG Ring (stroke-dasharray is "fill, empty")
+            progressRing.setAttribute('stroke-dasharray', `${percentage}, 100`);
+
+            // Logic & Colors
+            if (percentage >= 75) {
+                // Safe State
+                progressRing.className.baseVal = "circle stroke-safe";
+                statusText.innerText = "SAFE";
+                statusText.className = "stat-value text-safe";
+                centerSubtext.innerText = "ABOVE GOAL";
+                centerSubtext.className = "chart-subtext text-safe";
+
+                const canMiss = Math.floor((attended - 0.75 * total) / 0.75);
+                if (canMiss === 0) {
+                    contextMessage.innerText = "On the margin! Don't miss any.";
+                } else {
+                    contextMessage.innerText = `You have a buffer. You can safely miss ${canMiss} upcoming class(es).`;
+                }
+            } else {
+                // Danger State
+                progressRing.className.baseVal = "circle stroke-danger";
+                statusText.innerText = "DANGER";
+                statusText.className = "stat-value text-danger";
+                centerSubtext.innerText = "BELOW GOAL";
+                centerSubtext.className = "chart-subtext text-danger";
+
+                const needToAttend = Math.ceil((0.75 * total - attended) / 0.25);
+                contextMessage.innerText = `Critical zone. You must attend the next ${needToAttend} class(es).`;
+            }
+        }
+
+        // Initialize on load
+        calculate();
+    </script>
+</body>
+</html>
