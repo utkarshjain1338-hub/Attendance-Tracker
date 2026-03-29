@@ -16,12 +16,13 @@ This tool provides a dynamic dashboard that instantly calculates your current at
 
 ## 🚀 Live Demo
 
-[**View the Live Tracker Here**](https://yourusername.github.io/attendance-calculator)  
+[**View the Live Tracker Here**](https://utkarshjain1338-hub.github.io/Attendance-Tracker/)  
 *(Note: Replace the link above with your actual GitHub Pages URL once it is live!)*
 
 ## 📸 Screenshot
 
-*(Pro-tip: You can drag and drop the UI screenshot you took directly into this README editor on GitHub, and it will generate an image link for you. Replace this text with that link!)*
+(<img width="1052" height="860" alt="image" src="https://github.com/user-attachments/assets/d9f7a174-86f7-49e6-a248-8af44e5b7be8" />
+)
 
 ## 💻 How to Use Locally
 
